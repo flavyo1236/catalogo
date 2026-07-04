@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja de Moda</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e91e63, #ff1493);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 10px;
+            margin-bottom: 70px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: white;
+        }
+
+        .product-specs-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .product-specs-overlay .price-overlay {
+            background: #e91e63;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .product-specs-overlay ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .product-specs-overlay li {
+            margin: 3px 0;
+        }
+
+        .edit-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: #e91e63;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: background 0.3s;
+        }
+
+        .edit-btn:active {
+            background: white;
+        }
+
+        .product-info {
+            padding: 0;
+            display: none;
+        }
+
+        .price-badge {
+            display: inline-block;
+            background: #e91e63;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .product-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .product-details {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .product-details ul {
+            margin-left: 15px;
+            margin-top: 5px;
+        }
+
+        .product-details li {
+            margin: 4px 0;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+        }
+
+        .bottom-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #e91e63, #ff1493);
+            color: white;
+        }
+
+        .add-btn:active {
+            background: linear-gradient(135deg, #c2185b, #e91e63);
+        }
+
+        .export-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .export-btn:active {
+            background: #45a049;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 6px;
+            margin: 10px 0;
+            background: #f0f0f0;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 10px;
+            background: #f0f0f0;
+            border: 2px dashed #e91e63;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #e91e63;
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .save-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .save-btn:active {
+            background: #45a049;
+        }
+
+        .cancel-btn {
+            background: #ccc;
+            color: #333;
+        }
+
+        .cancel-btn:active {
+            background: #bbb;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .delete-btn:active {
+            background: #ee5a52;
+        }
+
+        .crop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1001;
+            padding: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crop-modal.active {
+            display: flex;
+        }
+
+        .crop-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 90%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .crop-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .crop-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            overflow: hidden;
+            border: 3px solid #e91e63;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            touch-action: none;
+        }
+
+        .crop-image {
+            position: absolute;
+            cursor: grab;
+            max-width: none;
+            max-height: none;
+        }
+
+        .crop-image:active {
+            cursor: grabbing;
+        }
+
+        .crop-controls {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .crop-slider {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .crop-slider input {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .crop-slider-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .crop-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .crop-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .crop-apply {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .crop-apply:active {
+            background: #45a049;
+        }
+
+        .crop-cancel {
+            background: #ccc;
+            color: #333;
+        }
+
+        .crop-cancel:active {
+            background: #bbb;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 8px;
+            }
+
+            .products-grid {
+                gap: 12px;
+            }
+
+            .product-image-container {
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛍️ Loja</h1>
+        <p>Moda e Estilo</p>
+    </div>
+
+    <div class="container">
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <button class="bottom-btn add-btn" onclick="openAddModal()">➕ Novo Produto</button>
+        <button class="bottom-btn export-btn" onclick="exportData()">💾 Salvar</button>
+    </div>
+
+    <!-- Modal de Edição/Adição -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Novo Produto</div>
+            
+            <div class="form-group">
+                <label>Referência</label>
+                <input type="text" id="productRef" placeholder="Ex: OS - Unidade">
+            </div>
+
+            <div class="form-group">
+                <label>Tecelado</label>
+                <input type="text" id="productFabric" placeholder="Ex: cotton (90% algodão 10%elastano)">
+            </div>
+
+            <div class="form-group">
+                <label>Modelo</label>
+                <input type="text" id="productModel" placeholder="Ex: 343 - Fio Duplo">
+            </div>
+
+            <div class="form-group">
+                <label>Imagem</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="productImage" accept="image/*">
+                    <label class="file-input-label" for="productImage">📸 Clique para escolher imagem</label>
+                </div>
+                <img id="imagePreview" class="image-preview" style="display:none;">
+                <button type="button" id="cropBtn" class="bottom-btn add-btn" onclick="openCropModal()" style="display:none; margin-top: 10px;">✂️ Cortar Imagem</button>
+            </div>
+
+            <div class="form-group">
+                <label>Preço</label>
+                <input type="text" id="productPrice" placeholder="Ex: 19,90">
+            </div>
+
+            <div class="form-group">
+                <label>Detalhes Adicionais</label>
+                <textarea id="productDetails" placeholder="Ex: Forro 100% algodão&#10;Fio duplo&#10;Disponível Tamanho P ao GG"></textarea>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeModal()">❌ Cancelar</button>
+                <button class="delete-btn" id="deleteProductBtn" onclick="deleteProduct()" style="display:none;">🗑️ Deletar</button>
+                <button class="save-btn" onclick="saveProduct()">✅ Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Crop de Imagem -->
+    <div class="crop-modal" id="cropModal">
+        <div class="crop-content">
+            <div class="crop-title">Ajuste a imagem</div>
+            <div class="crop-container" id="cropContainer">
+                <img id="cropImageElement" class="crop-image" src="">
+            </div>
+            <div class="crop-controls">
+                <div class="crop-slider">
+                    <label class="crop-slider-label">Zoom</label>
+                    <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1">
+                </div>
+            </div>
+            <div class="crop-buttons">
+                <button class="crop-cancel" onclick="closeCropModal()">❌ Cancelar</button>
+                <button class="crop-apply" onclick="applyCrop()">✅ Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let currentEditingIndex = -1;
+        let cropData = {
+            x: 0,
+            y: 0,
+            scale: 1,
+            isDragging: false
+        };
+
+        // Carregar dados do localStorage
+        function loadData() {
+            const saved = localStorage.getItem('products');
+            if (saved) {
+                products = JSON.parse(saved);
+            } else {
+                // Produtos de exemplo
+                products = [
+                    {
+                        ref: "OS - Unidade",
+                        fabric: "cotton (90% algodão 10%elastano)",
+                        model: "343 - Tradicional",
+                        price: "19,90",
+                        image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250'%3E%3Crect fill='%23e91e63' width='400' height='250'/%3E%3Ctext x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3EProduto 1%3C/text%3E%3C/svg%3E",
+                        details: "Forro 100% algodão\nFio duplo\nDisponível Tamanho P ao GG"
+                    },
+                    {
+                        ref: "OS - Unidade",
+                        fabric: "cotton (90% algodão 10%elastano)",
+                        model: "354 - Fio Duplo",
+                        price: "19,90",
+                        image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='250'%3E%3Crect fill='%23ff1493' width='400' height='250'/%3E%3Ctext x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='24' fill='white' font-family='Arial'%3EProduto 2%3C/text%3E%3C/svg%3E",
+                        details: "Forro 100% algodão\nFio duplo\nDisponível Tamanho P ao GG"
+                    }
+                ];
+            }
+            renderProducts();
+        }
+
+        // Renderizar produtos
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            products.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image-container">
+                        <img src="${product.image}" alt="Produto" class="product-image">
+                        <button class="edit-btn" onclick="openEditModal(${index})">✏️ Editar</button>
+                        <div class="product-specs-overlay">
+                            <div class="price-overlay">${product.price}</div>
+                            <ul>
+                                <li><strong>Ref:</strong> ${product.ref}</li>
+                                <li><strong>Tecido:</strong> ${product.fabric}</li>
+                                <li><strong>Modelo:</strong> ${product.model}</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Abrir modal para adicionar
+        function openAddModal() {
+            currentEditingIndex = -1;
+            document.getElementById('modalTitle').textContent = 'Novo Produto';
+            document.getElementById('deleteProductBtn').style.display = 'none';
+            clearForm();
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        // Abrir modal para editar
+        function openEditModal(index) {
+            currentEditingIndex = index;
+            const product = products[index];
+            document.getElementById('modalTitle').textContent = 'Editar Produto';
+            document.getElementById('deleteProductBtn').style.display = 'block';
+            
+            document.getElementById('productRef').value = product.ref;
+            document.getElementById('productFabric').value = product.fabric;
+            document.getElementById('productModel').value = product.model;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productDetails').value = product.details;
+            
+            const preview = document.getElementById('imagePreview');
+            preview.src = product.image;
+            preview.style.display = 'block';
+            
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        // Salvar produto
+        function saveProduct() {
+            const ref = document.getElementById('productRef').value;
+            const fabric = document.getElementById('productFabric').value;
+            const model = document.getElementById('productModel').value;
+            const price = document.getElementById('productPrice').value;
+            const details = document.getElementById('productDetails').value;
+            const imagePreview = document.getElementById('imagePreview');
+
+            if (!ref || !price || !imagePreview.src.startsWith('data:')) {
+                alert('Por favor, preencha: Referência, Preço e selecione uma imagem');
+                return;
+            }
+
+            const newProduct = {
+                ref, fabric, model, price, details,
+                image: imagePreview.src
+            };
+
+            if (currentEditingIndex === -1) {
+                products.push(newProduct);
+            } else {
+                products[currentEditingIndex] = newProduct;
+            }
+
+            saveData();
+            closeModal();
+            renderProducts();
+        }
+
+        // Deletar produto
+        function deleteProduct() {
+            if (currentEditingIndex !== -1 && confirm('Tem certeza que deseja deletar este produto?')) {
+                products.splice(currentEditingIndex, 1);
+                saveData();
+                closeModal();
+                renderProducts();
+            }
+        }
+
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        // Limpar formulário
+        function clearForm() {
+            document.getElementById('productRef').value = '';
+            document.getElementById('productFabric').value = '';
+            document.getElementById('productModel').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productDetails').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('productImage').value = '';
+        }
+
+        // Salvar dados
+        function saveData() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        // Exportar dados
+        function exportData() {
+            const dataStr = JSON.stringify(products, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'produtos.json';
+            link.click();
+        }
+
+        // Abrir modal de crop
+        function openCropModal() {
+            const preview = document.getElementById('imagePreview');
+            if (!preview.src) {
+                alert('Selecione uma imagem primeiro');
+                return;
+            }
+
+            const cropImage = document.getElementById('cropImageElement');
+            cropImage.src = preview.src;
+            
+            cropData.x = 0;
+            cropData.y = 0;
+            cropData.scale = 1;
+            document.getElementById('zoomSlider').value = 1;
+            
+            document.getElementById('cropModal').classList.add('active');
+            
+            setTimeout(() => {
+                const container = document.getElementById('cropContainer');
+                const img = document.getElementById('cropImageElement');
+                
+                img.onload = function() {
+                    const maxWidth = container.offsetWidth;
+                    const maxHeight = container.offsetHeight;
+                    
+                    const imgWidth = img.naturalWidth;
+                    const imgHeight = img.naturalHeight;
+                    
+                    const ratio = Math.min(maxWidth / imgWidth, maxHeight / imgHeight);
+                    img.style.width = (imgWidth * ratio) + 'px';
+                    img.style.height = (imgHeight * ratio) + 'px';
+                    img.style.left = ((maxWidth - imgWidth * ratio) / 2) + 'px';
+                    img.style.top = ((maxHeight - imgHeight * ratio) / 2) + 'px';
+                    
+                    updateCropImage();
+                };
+            }, 100);
+        }
+
+        // Fechar modal de crop
+        function closeCropModal() {
+            document.getElementById('cropModal').classList.remove('active');
+        }
+
+        // Atualizar imagem de crop
+        function updateCropImage() {
+            const img = document.getElementById('cropImageElement');
+            const container = document.getElementById('cropContainer');
+            
+            const currentWidth = img.offsetWidth;
+            const currentHeight = img.offsetHeight;
+            
+            const newWidth = currentWidth * cropData.scale;
+            const newHeight = currentHeight * cropData.scale;
+            const diffWidth = newWidth - currentWidth;
+            const diffHeight = newHeight - currentHeight;
+            
+            img.style.width = newWidth + 'px';
+            img.style.height = newHeight + 'px';
+            img.style.left = (img.offsetLeft - diffWidth / 2 + cropData.x) + 'px';
+            img.style.top = (img.offsetTop - diffHeight / 2 + cropData.y) + 'px';
+        }
+
+        // Aplicar crop
+        function applyCrop() {
+            const container = document.getElementById('cropContainer');
+            const img = document.getElementById('cropImageElement');
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 280;
+            canvas.height = 280;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, 280, 280);
+            
+            const imgLeft = img.offsetLeft;
+            const imgTop = img.offsetTop;
+            const containerLeft = container.offsetLeft;
+            const containerTop = container.offsetTop;
+            
+            const sourceX = -imgLeft;
+            const sourceY = -imgTop;
+            
+            ctx.drawImage(
+                img,
+                sourceX,
+                sourceY,
+                img.offsetWidth,
+                img.offsetHeight
+            );
+            
+            const croppedImage = canvas.toDataURL('image/jpeg', 0.9);
+            document.getElementById('imagePreview').src = croppedImage;
+            closeCropModal();
+        }
+
+        // Controles de drag e zoom para crop
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('cropContainer');
+            const img = document.getElementById('cropImageElement');
+            
+            if (container && img) {
+                let startX = 0;
+                let startY = 0;
+                let lastX = 0;
+                let lastY = 0;
+                
+                img.addEventListener('mousedown', (e) => {
+                    cropData.isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    lastX = cropData.x;
+                    lastY = cropData.y;
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (cropData.isDragging) {
+                        cropData.x = lastX + (e.clientX - startX);
+                        cropData.y = lastY + (e.clientY - startY);
+                        updateCropImage();
+                    }
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    cropData.isDragging = false;
+                });
+                
+                document.getElementById('zoomSlider').addEventListener('input', (e) => {
+                    cropData.scale = parseFloat(e.target.value);
+                    updateCropImage();
+                });
+            }
+        });
+
+        // Gerenciar upload de imagem
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('productImage');
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const preview = document.getElementById('imagePreview');
+                        preview.src = event.target.result;
+                        preview.style.display = 'block';
+                        document.getElementById('cropBtn').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            loadData();
+        });
+
+        // Fechar modal ao clicar fora
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('cropModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCropModal();
+            }
+        });
+    </script>
+</body>
+</html>
